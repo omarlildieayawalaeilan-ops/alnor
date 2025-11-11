@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>برنامج كروت الوزن - النور جروب</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        :root {
+            --primary: #1a73e8;
+            --primary-dark: #0d47a1;
+            --secondary: #28a745;
+            --secondary-dark: #218838;
+            --danger: #dc3545;
+            --danger-dark: #c82333;
+            --warning: #ffc107;
+            --warning-dark: #e0a800;
+            --light: #f8f9fa;
+            --dark: #343a40;
+            --gray: #6c757d;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Tajawal', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: #333;
+            line-height: 1.6;
+            padding: 10px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 15px 20px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        header::before {
+            content: "";
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 70%);
+        }
+
+        header h1 {
+            margin-bottom: 5px;
+            font-size: 24px;
+            font-weight: 700;
+            position: relative;
+        }
+
+        header p {
+            font-size: 14px;
+            opacity: 0.9;
+            position: relative;
+        }
+
+        .app-content {
+            display: flex;
+            flex-wrap: wrap;
+            padding: 15px;
+        }
+
+        .input-section {
+            flex: 1;
+            min-width: 320px;
+            padding: 15px;
+            background-color: var(--light);
+            border-radius: 10px;
+            margin-left: 15px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .input-section h2 {
+            color: var(--primary);
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid var(--primary);
+            font-weight: 700;
+            font-size: 18px;
+        }
+
+        .preview-section {
+            flex: 2;
+            min-width: 500px;
+            padding: 15px;
+            background-color: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+            position: relative;
+        }
+
+        .preview-section h2 {
+            color: var(--primary);
+            margin-bottom: 8px;
+            font-weight: 700;
+            font-size: 18px;
+        }
+
+        .preview-section p {
+            font-size: 13px;
+            color: var(--gray);
+            margin-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #555;
+            font-size: 14px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.2);
+            outline: none;
+        }
+
+        button {
+            color: white;
+            border: none;
+            padding: 12px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s;
+            margin-top: 8px;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        #generateBtn {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+        }
+
+        #generateBtn:hover {
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+        }
+
+        #newCardBtn {
+            background: linear-gradient(135deg, var(--warning), var(--warning-dark));
+        }
+
+        #newCardBtn:hover {
+            background: linear-gradient(135deg, var(--warning-dark), var(--warning));
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 15px;
+        }
+
+        .actions button {
+            flex: 1;
+        }
+
+        .print-btn {
+            background: linear-gradient(135deg, var(--secondary), var(--secondary-dark));
+        }
+
+        .print-btn:hover {
+            background: linear-gradient(135deg, var(--secondary-dark), var(--secondary));
+        }
+
+        .pdf-btn {
+            background: linear-gradient(135deg, var(--danger), var(--danger-dark));
+        }
+
+        .pdf-btn:hover {
+            background: linear-gradient(135deg, var(--danger-dark), var(--danger));
+        }
+
+        .history-btn {
+            background: linear-gradient(135deg, #6c757d, #495057);
+        }
+
+        .history-btn:hover {
+            background: linear-gradient(135deg, #495057, #343a40);
+        }
+
+        .cards-container {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 10px;
+            page-break-inside: avoid;
+        }
+
+        .card {
+            border: 2px solid #333;
+            border-radius: 6px;
+            padding: 0;
+            height: 9.2cm;
+            width: 100%;
+            background-color: white;
+            position: relative;
+            color: #000;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            page-break-inside: avoid;
+            overflow: hidden;
+        }
+
+        .card-header {
+            text-align: center;
+            padding: 12px;
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            border-bottom: 2px solid #333;
+        }
+
+        .card-header h2 {
+            color: #000;
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .card-header p {
+            color: #333;
+            font-size: 14px;
+            margin: 0;
+        }
+
+        .card-body {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            padding: 12px;
+        }
+
+        .card-field {
+            margin-bottom: 8px;
+            padding: 5px;
+            border-radius: 4px;
+            background-color: #f8f9fa;
+            border: 1px solid #e0e0e0;
+        }
+
+        .card-field strong {
+            color: #000;
+            display: block;
+            margin-bottom: 2px;
+            font-size: 12px;
+        }
+
+        .card-field span {
+            color: #000;
+            font-weight: 600;
+            font-size: 13px;
+        }
+
+        .card-number {
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            background: #333;
+            color: white;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 12px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 12px;
+            background-color: var(--light);
+            color: var(--gray);
+            font-size: 12px;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .history-section {
+            margin-top: 15px;
+            padding: 12px;
+            background-color: #f0f8ff;
+            border-radius: 6px;
+            border-right: 3px solid var(--primary);
+        }
+
+        .history-section h3 {
+            color: var(--primary);
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+                margin: 0;
+            }
+            
+            body * {
+                visibility: hidden;
+            }
+            
+            .preview-section, .preview-section * {
+                visibility: visible;
+            }
+            
+            .preview-section {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                height: 100%;
+                box-shadow: none;
+                border: none;
+                padding: 0;
+                margin: 0;
+            }
+            
+            .preview-section h2, .preview-section p {
+                display: none;
+            }
+            
+            .actions, .input-section, .history-section, header, footer {
+                display: none;
+            }
+            
+            .cards-container {
+                gap: 0;
+                margin-top: 0;
+                padding: 0;
+            }
+            
+            .card {
+                border: 2px solid #000;
+                box-shadow: none;
+                page-break-inside: avoid;
+                height: 9.2cm;
+                margin: 0;
+                padding: 0;
+            }
+            
+            .card-header {
+                background: #f8f9fa !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+                border-bottom: 2px solid #000;
+            }
+            
+            /* ضبط الهوامش للطباعة */
+            @page {
+                margin: 0.5cm;
+                size: A4;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .app-content {
+                flex-direction: column;
+            }
+            .input-section {
+                margin-left: 0;
+                margin-bottom: 15px;
+            }
+            .actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>برنامج كروت الوزن - النور جروب</h1>
+            <p>برنامج مبسط لطباعة كروت وزن السيارات المحملة بالحديد</p>
+        </header>
+
+        <div class="app-content">
+            <div class="input-section">
+                <h2>إدخال البيانات</h2>
+                <div class="form-group">
+                    <label for="companyName">اسم الشركة</label>
+                    <input type="text" id="companyName" value="النور جروب">
+                </div>
+                <div class="form-group">
+                    <label for="companyAddress">عنوان الشركة</label>
+                    <input type="text" id="companyAddress" value="البحيرة أبو المطامير بجوار بنزينة توتال">
+                </div>
+                <div class="form-group">
+                    <label for="driverName">اسم السائق</label>
+                    <input type="text" id="driverName" placeholder="أدخل اسم السائق">
+                </div>
+                <div class="form-group">
+                    <label for="carNumber">رقم السيارة</label>
+                    <input type="text" id="carNumber" placeholder="أدخل رقم السيارة">
+                </div>
+                <div class="form-group">
+                    <label for="clientName">اسم العميل</label>
+                    <input type="text" id="clientName" placeholder="أدخل اسم العميل">
+                </div>
+                <div class="form-group">
+                    <label for="netWeight">الوزن الصافي (كجم)</label>
+                    <input type="number" id="netWeight" placeholder="أدخل الوزن الصافي">
+                </div>
+                
+                <button id="newCardBtn">
+                    <i>🆕</i> إنشاء كرت جديد
+                </button>
+                
+                <button id="generateBtn">
+                    <i>🔄</i> توليد الكروت
+                </button>
+                
+                <div class="actions">
+                    <button class="print-btn" id="printBtn">
+                        <i>🖨</i> طباعة الكروت
+                    </button>
+                    <button class="pdf-btn" id="pdfBtn">
+                        <i>📄</i> حفظ كملف PDF
+                    </button>
+                </div>
+                
+                <div class="history-section">
+                    <h3>الكرت السابق</h3>
+                    <button class="history-btn" id="historyBtn">
+                        <i>⏮</i> الرجوع للكرت السابق
+                    </button>
+                    <p style="margin-top: 8px; font-size: 12px; color: #666;">يعرض آخر كرت تم حفظه</p>
+                </div>
+            </div>
+
+            <div class="preview-section">
+                <h2>معاينة الكروت</h2>
+                <p>كل ورقة A4 تحتوي على 3 كروت (مقاس كل كرت: 10 سم × عرض الصفحة)</p>
+                
+                <div class="cards-container">
+                    <!-- سيتم إنشاء الكروت ديناميكياً بواسطة JavaScript -->
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>برنامج كروت الوزن - النور جروب &copy; 2023 - يعمل بدون اتصال بالإنترنت</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const generateBtn = document.getElementById('generateBtn');
+            const printBtn = document.getElementById('printBtn');
+            const pdfBtn = document.getElementById('pdfBtn');
+            const historyBtn = document.getElementById('historyBtn');
+            const newCardBtn = document.getElementById('newCardBtn');
+            const cardsContainer = document.querySelector('.cards-container');
+            
+            // تحميل البيانات المحفوظة من localStorage
+            let lastCardData = JSON.parse(localStorage.getItem('lastCardData')) || {};
+
+            // دالة للحصول على التاريخ والوقت الحالي
+            function getCurrentDateTime() {
+                const now = new Date();
+                const date = now.toLocaleDateString('ar-EG');
+                const time = now.toLocaleTimeString('ar-EG', {hour: '2-digit', minute:'2-digit'});
+                return {date, time};
+            }
+
+            // دالة لملء النموذج بالبيانات
+            function fillFormWithData(data) {
+                if (data.companyName) document.getElementById('companyName').value = data.companyName;
+                if (data.companyAddress) document.getElementById('companyAddress').value = data.companyAddress;
+                if (data.driverName) document.getElementById('driverName').value = data.driverName;
+                if (data.carNumber) document.getElementById('carNumber').value = data.carNumber;
+                if (data.clientName) document.getElementById('clientName').value = data.clientName;
+                if (data.netWeight) document.getElementById('netWeight').value = data.netWeight;
+            }
+
+            // دالة لمسح النموذج
+            function clearForm() {
+                document.getElementById('driverName').value = '';
+                document.getElementById('carNumber').value = '';
+                document.getElementById('clientName').value = '';
+                document.getElementById('netWeight').value = '';
+            }
+
+            // دالة لإنشاء الكروت
+            function generateCards() {
+                // الحصول على البيانات من النموذج
+                const companyName = document.getElementById('companyName').value;
+                const companyAddress = document.getElementById('companyAddress').value;
+                const driverName = document.getElementById('driverName').value;
+                const carNumber = document.getElementById('carNumber').value;
+                const clientName = document.getElementById('clientName').value;
+                const netWeight = document.getElementById('netWeight').value;
+                
+                // الحصول على التاريخ والوقت الحالي
+                const {date, time} = getCurrentDateTime();
+
+                // حفظ البيانات الحالية
+                const currentCardData = {
+                    companyName,
+                    companyAddress,
+                    driverName,
+                    carNumber,
+                    clientName,
+                    netWeight,
+                    date,
+                    time
+                };
+                
+                // حفظ البيانات في localStorage
+                localStorage.setItem('lastCardData', JSON.stringify(currentCardData));
+
+                // مسح الكروت الحالية
+                cardsContainer.innerHTML = '';
+
+                // إنشاء 3 كروت
+                for (let i = 1; i <= 3; i++) {
+                    const card = document.createElement('div');
+                    card.className = 'card';
+                    
+                    card.innerHTML = `
+                        <div class="card-number">${i}</div>
+                        <div class="card-header">
+                            <h2>${companyName}</h2>
+                            <p>${companyAddress}</p>
+                        </div>
+                        <div class="card-body">
+                            <div class="card-field">
+                                <strong>اسم السائق:</strong>
+                                <span>${driverName || ''}</span>
+                            </div>
+                            <div class="card-field">
+                                <strong>رقم السيارة:</strong>
+                                <span>${carNumber || ''}</span>
+                            </div>
+                            <div class="card-field">
+                                <strong>اسم العميل:</strong>
+                                <span>${clientName || ''}</span>
+                            </div>
+                            <div class="card-field">
+                                <strong>الوزن الصافي:</strong>
+                                <span>${netWeight || ''} كجم</span>
+                            </div>
+                            <div class="card-field">
+                                <strong>التاريخ:</strong>
+                                <span>${date}</span>
+                            </div>
+                            <div class="card-field">
+                                <strong>وقت الخروج:</strong>
+                                <span>${time}</span>
+                            </div>
+                        </div>
+                    `;
+                    
+                    cardsContainer.appendChild(card);
+                }
+            }
+
+            // دالة لتحميل الكرت السابق
+            function loadLastCard() {
+                if (Object.keys(lastCardData).length > 0) {
+                    fillFormWithData(lastCardData);
+                    generateCards();
+                    alert('تم تحميل الكرت السابق بنجاح!');
+                } else {
+                    alert('لا يوجد كرت سابق محفوظ!');
+                }
+            }
+
+            // دالة للطباعة
+            function printCards() {
+                // إنشاء نسخة من الكروت للطباعة فقط
+                const printContainer = document.createElement('div');
+                printContainer.style.cssText = `
+                    position: fixed;
+                    top: 0;
+                    left: 0;
+                    width: 100%;
+                    height: 100%;
+                    background: white;
+                    z-index: 9999;
+                    padding: 10px;
+                `;
+                
+                const cards = document.querySelectorAll('.card');
+                cards.forEach(card => {
+                    const cardClone = card.cloneNode(true);
+                    printContainer.appendChild(cardClone);
+                });
+                
+                document.body.appendChild(printContainer);
+                
+                // الطباعة
+                window.print();
+                
+                // إزالة العناصر المؤقتة بعد الطباعة
+                setTimeout(() => {
+                    document.body.removeChild(printContainer);
+                }, 100);
+            }
+
+            // دالة لحفظ كملف PDF
+            function saveAsPDF() {
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF('p', 'mm', 'a4');
+                
+                // إضافة عنوان الوثيقة
+                doc.setFontSize(14);
+                doc.setTextColor(0, 0, 0);
+                doc.text('كروت الوزن - النور جروب', 105, 10, { align: 'center' });
+                
+                // إضافة تاريخ الطباعة
+                doc.setFontSize(9);
+                doc.setTextColor(100, 100, 100);
+                
+                // إضافة الكروت
+                const cards = document.querySelectorAll('.card');
+                let yPosition = 25;
+                
+                // معالجة كل كرت على حدة
+                const processCard = (index) => {
+                    if (index >= cards.length) {
+                        // حفظ الملف بعد معالجة جميع الكروت
+                        doc.save('كروت_الوزن_النور_جروب.pdf');
+                        return;
+                    }
+                    
+                    html2canvas(cards[index]).then(canvas => {
+                        const imgData = canvas.toDataURL('image/png');
+                        
+                        // إضافة صورة الكرت إلى PDF
+                        doc.addImage(imgData, 'PNG', 10, yPosition, 190, 63);
+                        
+                        // زيادة الموضع للكرت التالي
+                        yPosition += 70;
+                        
+                        // إذا وصلنا لنهاية الصفحة، ننتقل لصفحة جديدة
+                        if (yPosition > 250 && index < cards.length - 1) {
+                            doc.addPage();
+                            yPosition = 10;
+                        }
+                        
+                        // معالجة الكرت التالي
+                        processCard(index + 1);
+                    });
+                };
+                
+                // بدء المعالجة من الكرت الأول
+                processCard(0);
+            }
+
+            // إضافة مستمعي الأحداث
+            generateBtn.addEventListener('click', generateCards);
+            printBtn.addEventListener('click', printCards);
+            pdfBtn.addEventListener('click', saveAsPDF);
+            historyBtn.addEventListener('click', loadLastCard);
+            newCardBtn.addEventListener('click', function() {
+                clearForm();
+                generateCards();
+                alert('تم مسح البيانات وجاهز لإنشاء كرت جديد!');
+            });
+
+            // إنشاء كروت افتراضية عند تحميل الصفحة
+            generateCards();
+        });
+    </script>
+</body>
+</html>
